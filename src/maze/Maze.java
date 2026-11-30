@@ -48,7 +48,15 @@ public final class Maze {
 
     /** Legal destinations one move from an open cell. */
     public List<Cell> neighbours(Cell p) {
-        // TODO A: choose a fixed direction order, filter via open(), and document it.
-        return List.of();
+        if (!open(p)) return List.of();
+
+        // Fixed order: up, down, left, right.
+        int[][] directions = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        java.util.ArrayList<Cell> neighbours = new java.util.ArrayList<>(4);
+        for (int[] direction : directions) {
+            Cell candidate = p.offset(direction[0], direction[1]);
+            if (open(candidate)) neighbours.add(candidate);
+        }
+        return List.copyOf(neighbours);
     }
 }
