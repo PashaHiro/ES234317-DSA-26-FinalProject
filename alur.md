@@ -19,15 +19,15 @@ Pengerjaan utamanya adalah mengubah starter menjadi game yang lengkap serta memb
 Gunakan JDK 17 atau yang lebih baru.
 
 ```text
-javac --release 17 -d out "@sources.txt"
-java -cp out maze.Checks
-java -cp out maze.MazeApp
+javac --release 17 -cp "lib\jlayer-1.0.1.jar" -d out "@sources.txt"
+java -cp "out;lib\jlayer-1.0.1.jar" maze.Checks
+java -cp "out;lib\jlayer-1.0.1.jar" maze.MazeApp
 ```
 
 Untuk menjalankan seluruh pemeriksaan milestone:
 
 ```text
-java -cp out maze.Checks milestones
+java -cp "out;lib\jlayer-1.0.1.jar" maze.Checks milestones
 ```
 
 Setiap kali membuat atau menambah class Java, tambahkan path file tersebut ke `sources.txt`.

@@ -8,56 +8,293 @@ import javax.swing.border.EmptyBorder;
 
 public final class MazeApp extends JPanel {
     static final Maze DEMO = new Maze("S..#...", ".#.#.#.", "...#.#.", ".#...#E", ".......");
+
+    private static final Color CANVAS = new Color(255,255 , 255);
+    private static final Color PANEL = new Color(24, 33, 49);
+    private static final Color OPEN = new Color(39, 51, 70);
+    private static final Color WALL = new Color(9, 13, 23);
+    private static final Color PLAYER = new Color(64, 211, 183);
+    private static final Color ENTRANCE = new Color(88, 174, 255);
+    private static final Color EXIT = new Color(244, 181, 74);
+    private static final Color HINT = new Color(255, 215, 96);
+    private static final Color BORDER = new Color(56, 73, 96);
+    private static final int FLAG_DROP_STEPS = 14;
+    private static final String[] BURGLAR_SPRITE = {
+            "....HHHH....",
+            "...HKKKKH...",
+            "..HKKKKKKH..",
+            "..HKSSSSKH..",
+            "..HKMMMMKH..",
+            "...HKKKKH...",
+            "....HBBH....",
+            "...HBBBBH...",
+            "..HBBBBBBH..",
+            "..HBB..BBH..",
+            "..HBB..BBH..",
+            "....HHHH...."
+    };
+    private static final String[] ENTRY_SPRITE = {
+            "...DDDD...",
+            "...D..LD..",
+            "...D...D..",
+            "...D...D..",
+            "...D...D..",
+            "...D...D..",
+            "...D...D..",
+            "...D...D..",
+            "...D...D..",
+            "..DDDDDD..",
+            "..........",
+            ".........."
+    };
+    private static final String[] HINT_SPRITE = {
+            ".....Y.....",
+            "....YYY....",
+            "...YYYYY...",
+            "....YYY....",
+            ".YYYYYYYYY.",
+            "..YYYYYYY..",
+            "...YYYYY...",
+            "....YYY....",
+            ".....Y....."
+    };
+
     private final GameState game;
-    private final JLabel[][] tiles;
-    private final JLabel message = new JLabel();
+    private final PixelTile[][] tiles;
+    private final JLabel status = new JLabel();
+    private final JLabel moveCount = new JLabel();
+    private final SoundEffects sounds = new SoundEffects(
+            error -> status.setText("  Audio error  |  " + error));
     private Cell hint;
+    private Timer victoryTimer;
+    private int flagDrop;
+    private boolean victoryAnimationStarted;
 
     public MazeApp(GameState game) {
-        super(new BorderLayout(8, 8));
+        super(new BorderLayout(14, 14));
         this.game = game;
-        setBorder(new EmptyBorder(12, 12, 12, 12));
+        setBackground(CANVAS);
+        setBorder(new EmptyBorder(18, 18, 18, 18));
+
         Maze maze = game.maze();
-        tiles = new JLabel[maze.height()][maze.width()];
-        JPanel grid = new JPanel(new GridLayout(maze.height(), maze.width(), 2, 2));
+        tiles = new PixelTile[maze.height()][maze.width()];
+
+        add(createHeader(), BorderLayout.NORTH);
+        add(createBoard(), BorderLayout.CENTER);
+        add(createControls(), BorderLayout.SOUTH);
+        draw("Move carefully. Find the exit.");
+    }
+
+    private JPanel createHeader() {
+        JPanel header = new JPanel(new BorderLayout(10, 10));
+        header.setOpaque(false);
+
+        JPanel titlePanel = new JPanel();
+        titlePanel.setOpaque(false);
+        titlePanel.setLayout(new BoxLayout(titlePanel, BoxLayout.Y_AXIS));
+
+        JLabel title = new JLabel("Night Run");
+        title.setFont(new Font("Monospaced", Font.BOLD, 26));
+        title.setForeground(new Color(239, 244, 250));
+
+        JLabel subtitle = new JLabel("PIXEL STEALTH ESCAPE");
+        subtitle.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        subtitle.setForeground(new Color(159, 174, 194));
+
+        titlePanel.add(title);
+        titlePanel.add(Box.createVerticalStrut(2));
+        titlePanel.add(subtitle);
+
+        moveCount.setOpaque(true);
+        moveCount.setBackground(PANEL);
+        moveCount.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        moveCount.setForeground(new Color(239, 244, 250));
+        moveCount.setHorizontalAlignment(SwingConstants.CENTER);
+        moveCount.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER),
+                new EmptyBorder(10, 16, 10, 16)));
+
+        header.add(titlePanel, BorderLayout.WEST);
+        header.add(moveCount, BorderLayout.EAST);
+        return header;
+    }
+
+    private JPanel createBoard() {
+        Maze maze = game.maze();
+        JPanel boardCard = new JPanel(new GridBagLayout());
+        boardCard.setBackground(PANEL);
+        boardCard.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER),
+                new EmptyBorder(14, 14, 14, 14)));
+
+        JPanel grid = new JPanel(new GridLayout(maze.height(), maze.width(), 5, 5));
+        grid.setOpaque(false);
+
         for (int r = 0; r < maze.height(); r++) {
             for (int c = 0; c < maze.width(); c++) {
-                JLabel tile = new JLabel("", SwingConstants.CENTER);
-                tile.setPreferredSize(new Dimension(42, 42));
-                tile.setOpaque(true);
+                PixelTile tile = new PixelTile();
+                tile.setPreferredSize(new Dimension(54, 54));
                 tiles[r][c] = tile;
                 grid.add(tile);
             }
         }
-        JPanel bar = new JPanel();
-        direction(bar, "Up", "UP", -1, 0);
-        direction(bar, "Down", "DOWN", 1, 0);
-        direction(bar, "Left", "LEFT", 0, -1);
-        direction(bar, "Right", "RIGHT", 0, 1);
-        JButton ask = new JButton("Hint");
-        ask.addActionListener(e -> showHint());
-        bar.add(ask);
-        JButton reset = new JButton("Restart");
-        reset.addActionListener(e -> { game.reset(); hint = null; draw("Restarted."); });
-        bar.add(reset);
-        add(grid, BorderLayout.CENTER);
-        add(bar, BorderLayout.NORTH);
-        add(message, BorderLayout.SOUTH);
-        draw("Guide P to E. Use the arrow keys or buttons.");
+
+        boardCard.add(grid);
+        return boardCard;
     }
 
-    private void direction(JPanel bar, String label, String key, int dr, int dc) {
-        Action action = new AbstractAction(label) {
+    private JPanel createControls() {
+        JPanel controls = new JPanel(new BorderLayout(14, 8));
+        controls.setOpaque(false);
+
+        status.setOpaque(true);
+        status.setBackground(PANEL);
+        status.setForeground(new Color(207, 218, 232));
+        status.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        status.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER),
+                new EmptyBorder(9, 12, 9, 12)));
+        controls.add(status, BorderLayout.NORTH);
+
+        JPanel lower = new JPanel(new BorderLayout(16, 8));
+        lower.setOpaque(false);
+        lower.add(createDirectionPad(), BorderLayout.WEST);
+
+        JPanel actions = new JPanel(new GridLayout(2, 1, 8, 8));
+        actions.setOpaque(false);
+        actions.add(createActionButton("Hint", false, e -> showHint()));
+        actions.add(createActionButton("Restart", true, e -> restartGame()));
+        lower.add(actions, BorderLayout.EAST);
+
+        controls.add(lower, BorderLayout.CENTER);
+        return controls;
+    }
+
+    private JPanel createDirectionPad() {
+        JPanel pad = new JPanel(new GridBagLayout());
+        pad.setOpaque(false);
+        GridBagConstraints gc = new GridBagConstraints();
+        gc.insets = new Insets(3, 3, 3, 3);
+
+        gc.gridx = 1;
+        gc.gridy = 0;
+        pad.add(directionButton("UP", "\u25B2", -1, 0), gc);
+        gc.gridx = 0;
+        gc.gridy = 1;
+        pad.add(directionButton("LEFT", "\u25C0", 0, -1), gc);
+        gc.gridx = 1;
+        pad.add(directionButton("DOWN", "\u25BC", 1, 0), gc);
+        gc.gridx = 2;
+        pad.add(directionButton("RIGHT", "\u25B6", 0, 1), gc);
+        return pad;
+    }
+
+    private JButton directionButton(String key, String symbol, int dr, int dc) {
+        JButton button = new JButton(symbol);
+        styleDirectionButton(button);
+        bindDirection(button, key, dr, dc);
+        return button;
+    }
+
+    private void styleDirectionButton(JButton button) {
+        button.setPreferredSize(new Dimension(56, 44));
+        button.setFont(new Font("Monospaced", Font.BOLD, 16));
+        button.setForeground(new Color(224, 233, 244));
+        button.setBackground(PANEL);
+        button.setFocusPainted(false);
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        button.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER),
+                new EmptyBorder(6, 10, 6, 10)));
+    }
+
+    private JButton createActionButton(String label, boolean accent,
+                                       java.awt.event.ActionListener listener) {
+        JButton button = new JButton(label);
+        button.setPreferredSize(new Dimension(112, 44));
+        button.setFont(new Font("Monospaced", Font.BOLD, 12));
+        button.setBackground(accent ? new Color(194, 139, 54) : PANEL);
+        button.setForeground(accent ? new Color(22, 27, 38) : new Color(224, 233, 244));
+        button.setFocusPainted(false);
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        button.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(accent ? new Color(194, 139, 54) : BORDER),
+                new EmptyBorder(8, 12, 8, 12)));
+        button.addActionListener(listener);
+        return button;
+    }
+
+    private void bindDirection(JButton button, String key, int dr, int dc) {
+        Action action = new AbstractAction() {
             public void actionPerformed(ActionEvent event) {
-                if (game.won()) { draw("Exit reached. Restart to play again."); return; }
-                boolean moved = game.move(dr, dc);
-                if (moved) hint = null;
-                draw(game.won() ? "Exit reached!" : moved ? "Keep exploring." : "No move.");
+                attemptMove(dr, dc);
             }
         };
-        bar.add(new JButton(action));
+
+        button.addActionListener(action);
         getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(key), key);
         getActionMap().put(key, action);
+        getInputMap(WHEN_IN_FOCUSED_WINDOW).put(
+                KeyStroke.getKeyStroke(wasdKey(key), 0), "WASD-" + key);
+        getActionMap().put("WASD-" + key, action);
+    }
+
+    private char wasdKey(String key) {
+        if (key.equals("UP")) return 'W';
+        if (key.equals("DOWN")) return 'S';
+        if (key.equals("LEFT")) return 'A';
+        return 'D';
+    }
+
+    private void attemptMove(int dr, int dc) {
+        if (game.won()) {
+            draw("Exit reached. Restart to play again.");
+            return;
+        }
+
+        boolean moved = game.move(dr, dc);
+        sounds.play(moved ? "jalan.mp3" : "tabrak_tembok.mp3");
+        if (moved) hint = null;
+        if (game.won()) {
+            draw("Clean escape in " + game.moves() + " moves!");
+            startVictoryAnimation();
+        } else {
+            draw(moved ? "Path clear. Keep moving." : "A wall blocks your way.");
+        }
+    }
+
+    private void restartGame() {
+        sounds.close();
+        if (victoryTimer != null) {
+            victoryTimer.stop();
+            victoryTimer = null;
+        }
+        game.reset();
+        hint = null;
+        flagDrop = 0;
+        victoryAnimationStarted = false;
+        draw("Fresh start. Find another route.");
+    }
+
+    @Override
+    public void removeNotify() {
+        sounds.close();
+        super.removeNotify();
+    }
+
+    private void startVictoryAnimation() {
+        if (victoryAnimationStarted) return;
+        victoryAnimationStarted = true;
+        victoryTimer = new Timer(55, event -> {
+            flagDrop++;
+            Maze maze = game.maze();
+            tiles[maze.exit().row()][maze.exit().col()].setFlagDrop(flagDrop);
+            if (flagDrop >= FLAG_DROP_STEPS) {
+                victoryTimer.stop();
+                victoryTimer = null;
+            }
+        });
+        victoryTimer.start();
     }
 
     private void showHint() {
@@ -76,26 +313,187 @@ public final class MazeApp extends JPanel {
         for (int r = 0; r < tiles.length; r++) {
             for (int c = 0; c < tiles[r].length; c++) {
                 Cell p = new Cell(r, c);
-                JLabel tile = tiles[r][c];
-                String mark = p.equals(game.player()) ? "P" : p.equals(hint) ? "+" :
-                        p.equals(maze.exit()) ? "E" : p.equals(maze.start()) ? "S" :
-                        maze.open(p) ? "" : "#";
-                tile.setText(mark);
-                tile.setBackground(maze.open(p) ? new Color(225, 240, 234) : Color.DARK_GRAY);
-                tile.setForeground(maze.open(p) ? Color.BLACK : Color.WHITE);
+                PixelTile tile = tiles[r][c];
+
+                char mark;
+                Color background;
+
+                if (p.equals(game.player())) {
+                    mark = 'P';
+                    background = PLAYER;
+                } else if (p.equals(hint)) {
+                    mark = '+';
+                    background = HINT;
+                } else if (p.equals(maze.exit())) {
+                    mark = 'E';
+                    background = EXIT;
+                } else if (p.equals(maze.start())) {
+                    mark = 'S';
+                    background = ENTRANCE;
+                } else if (maze.open(p)) {
+                    mark = ' ';
+                    background = OPEN;
+                } else {
+                    mark = ' ';
+                    background = WALL;
+                }
+
+                tile.setAppearance(mark, background, !maze.open(p), p.equals(maze.exit()));
+                if (p.equals(maze.exit())) tile.setFlagDrop(flagDrop);
             }
         }
-        message.setText("Moves " + game.moves() + "   |   " + feedback);
+
+        moveCount.setText("Moves  " + game.moves());
+        status.setText("  " + (game.won() ? "Escape complete" : "On the move")
+                + "  |  " + feedback);
     }
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("Maze Escape | ES234317");
+            try {
+                UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
+            } catch (Exception ignored) {
+                // Use the platform look and feel if Nimbus is unavailable.
+            }
+
+            JFrame frame = new JFrame("Night Run - Pixel Stealth Escape");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.add(new MazeApp(new GameState(DEMO, new BfsFinder())));
+            frame.setContentPane(new MazeApp(new GameState(DEMO, new BfsFinder())));
             frame.pack();
+            frame.setMinimumSize(new Dimension(620, 720));
             frame.setLocationByPlatform(true);
+            frame.setResizable(true);
             frame.setVisible(true);
         });
+    }
+
+    private static final class PixelTile extends JComponent {
+        private char marker = ' ';
+        private Color fill = OPEN;
+        private boolean wall;
+        private boolean exit;
+        private int flagDrop;
+
+        void setAppearance(char marker, Color fill, boolean wall, boolean exit) {
+            this.marker = marker;
+            this.fill = fill;
+            this.wall = wall;
+            this.exit = exit;
+            repaint();
+        }
+
+        void setFlagDrop(int flagDrop) {
+            this.flagDrop = Math.min(flagDrop, FLAG_DROP_STEPS);
+            repaint();
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            super.paintComponent(graphics);
+            Graphics2D g = (Graphics2D) graphics.create();
+            g.setColor(fill);
+            g.fillRect(0, 0, getWidth(), getHeight());
+            if (wall) {
+                drawWallTexture(g);
+            } else {
+                drawFloorTexture(g);
+            }
+
+            if (exit) {
+                drawExitFlag(g);
+            }
+            String[] sprite = spriteFor(marker);
+            if (sprite != null) {
+                if (marker == 'P' && exit) {
+                    int scale = 2;
+                    int x = getWidth() - sprite[0].length() * scale - 2;
+                    int y = (getHeight() - sprite.length * scale) / 2;
+                    drawSprite(g, sprite, scale, x, y);
+                } else {
+                    drawSprite(g, sprite);
+                }
+            }
+            g.setColor(BORDER);
+            g.drawRect(0, 0, getWidth() - 1, getHeight() - 1);
+            g.dispose();
+        }
+
+        private void drawWallTexture(Graphics2D g) {
+            g.setColor(new Color(20, 28, 43));
+            int brickHeight = 8;
+            for (int y = 5; y < getHeight(); y += brickHeight) {
+                int offset = (y / brickHeight % 2) * 9;
+                for (int x = -offset; x < getWidth(); x += 18) {
+                    g.fillRect(x, y, 16, 2);
+                }
+            }
+        }
+
+        private void drawFloorTexture(Graphics2D g) {
+            g.setColor(new Color(48, 63, 84));
+            g.fillRect(5, 5, 3, 3);
+            g.fillRect(getWidth() - 9, getHeight() - 9, 3, 3);
+        }
+
+        private void drawExitFlag(Graphics2D g) {
+            int poleX = 6;
+            int poleTop = 5;
+            int poleBottom = getHeight() - 6;
+            int flagY = 7 + flagDrop * 2;
+
+            g.setColor(new Color(190, 204, 222));
+            g.fillRect(poleX, poleTop, 3, poleBottom - poleTop);
+            g.setColor(new Color(106, 126, 151));
+            g.fillRect(poleX - 5, poleBottom, 13, 3);
+
+            g.setColor(new Color(247, 185, 73));
+            g.fillRect(poleX + 3, flagY, 24, 4);
+            g.setColor(new Color(190, 86, 66));
+            g.fillRect(poleX + 3, flagY + 4, 20, 4);
+            g.setColor(new Color(247, 185, 73));
+            g.fillRect(poleX + 3, flagY + 8, 16, 4);
+        }
+
+        private String[] spriteFor(char symbol) {
+            if (symbol == 'P') return BURGLAR_SPRITE;
+            if (symbol == 'S') return ENTRY_SPRITE;
+            if (symbol == '+') return HINT_SPRITE;
+            return null;
+        }
+
+        private void drawSprite(Graphics2D g, String[] sprite) {
+            int scale = Math.max(2, Math.min(getWidth() / 14, getHeight() / 14));
+            int spriteWidth = sprite[0].length() * scale;
+            int spriteHeight = sprite.length * scale;
+            int startX = (getWidth() - spriteWidth) / 2;
+            int startY = (getHeight() - spriteHeight) / 2;
+            drawSprite(g, sprite, scale, startX, startY);
+        }
+
+        private void drawSprite(Graphics2D g, String[] sprite, int scale, int startX, int startY) {
+            for (int row = 0; row < sprite.length; row++) {
+                for (int col = 0; col < sprite[row].length(); col++) {
+                    Color pixel = pixelColor(sprite[row].charAt(col));
+                    if (pixel == null) continue;
+                    g.setColor(pixel);
+                    g.fillRect(startX + col * scale, startY + row * scale, scale, scale);
+                }
+            }
+        }
+
+        private Color pixelColor(char pixel) {
+            switch (pixel) {
+                case 'H': return new Color(190, 86, 66);
+                case 'K': return new Color(26, 29, 42);
+                case 'S': return new Color(238, 184, 137);
+                case 'M': return new Color(90, 225, 209);
+                case 'B': return new Color(58, 75, 112);
+                case 'D': return new Color(73, 168, 244);
+                case 'L': return new Color(186, 231, 255);
+                case 'G': return new Color(247, 185, 73);
+                case 'Y': return new Color(255, 231, 151);
+                default: return null;
+            }
+        }
     }
 }

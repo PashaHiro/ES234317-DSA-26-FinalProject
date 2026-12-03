@@ -38,8 +38,8 @@ Agar tidak mengedit file inti secara bersamaan, tugas dibagi berdasarkan modul d
 3. **Wajib lolos pengecekan sebelum PR:**
    Sebelum membuat Pull Request, pastikan kode bisa di-*compile* tanpa *error* dan lulus *milestone* hingga bagianmu:
    ```bash
-   javac --release 17 -d out "@sources.txt"
-   java -cp out maze.Checks milestones
+   javac --release 17 -cp "lib\jlayer-1.0.1.jar" -d out "@sources.txt"
+   java -cp "out;lib\jlayer-1.0.1.jar" maze.Checks milestones
    ```
 
 ---
