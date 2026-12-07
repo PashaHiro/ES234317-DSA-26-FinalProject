@@ -1,4 +1,5 @@
 src/maze/BfsFinder.java
+src/maze/ArcadeSound.java
 src/maze/Cell.java
 src/maze/GameState.java
 src/maze/Maze.java

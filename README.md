@@ -11,9 +11,14 @@ Double-click `run.bat`, or run it from Command Prompt/PowerShell:
 The launcher compiles the sources and starts the game. To build or run
 individual commands manually:
 
-Each game and restart generates a new 5-by-7 maze with randomized walls and a
-distant exit. The walls force a detour, and the shortest route takes at least
-12 moves.
+Each game and restart generates a new 5-by-7 maze with randomized traffic-cone
+obstacles and a distant exit. The cones force a detour, and the shortest route
+takes at least 12 moves. The road uses dark asphalt and dashed yellow markings,
+with orange traffic cones, a chequered finish tile, and metallic guardrails
+with orange reflectors. Spectators are drawn over the guardrails in the outer
+margin around the grid.
+Hint highlights the full shortest route for 2 seconds and can be used twice
+per round; restarting resets the hint limit.
 
     javac --release 17 -d out "@sources.txt"
     java -cp "out" maze.Checks
@@ -27,7 +32,8 @@ B. GameState.move — apply legal moves and count steps.
 C. BfsFinder.path — discover cells and reconstruct a shortest path.  
 D. Design and playtest one small improvement.
 
-The starter renders a board and handles input. Movement and hints await the student implementations. After each change, recompile and run:
+The game renders the board and handles movement and BFS hints. After each
+change, recompile and run:
 
     java -cp "out" maze.Checks milestones
 
