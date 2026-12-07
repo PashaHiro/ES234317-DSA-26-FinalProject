@@ -8,17 +8,16 @@ Double-click `run.bat`, or run it from Command Prompt/PowerShell:
 
     .\run.bat
 
-The launcher compiles the sources and starts the game with the MP3 decoder on
-the runtime classpath. To build or run individual commands manually:
+The launcher compiles the sources and starts the game. To build or run
+individual commands manually:
 
-    javac --release 17 -cp "lib\jlayer-1.0.1.jar" -d out "@sources.txt"
-    java -cp "out;lib\jlayer-1.0.1.jar" maze.Checks
-    java -cp "out;lib\jlayer-1.0.1.jar" maze.MazeApp
+Each game and restart generates a new 5-by-7 maze with randomized walls and a
+distant exit. The walls force a detour, and the shortest route takes at least
+12 moves.
 
-The game uses JLayer 1.0.1 to decode `bahan sound\jalan.mp3` and
-`bahan sound\tabrak_tembok.mp3`. Keep the working directory at the repository
-root when launching so the sound files can be found. JLayer's license and
-matching source jar are in `lib/`.
+    javac --release 17 -d out "@sources.txt"
+    java -cp "out" maze.Checks
+    java -cp "out" maze.MazeApp
 
 In an IDE, mark src and test as source and test roots and run maze.MazeApp. Append new Java file paths to sources.txt.
 
@@ -30,7 +29,7 @@ D. Design and playtest one small improvement.
 
 The starter renders a board and handles input. Movement and hints await the student implementations. After each change, recompile and run:
 
-    java -cp "out;lib\jlayer-1.0.1.jar" maze.Checks milestones
+    java -cp "out" maze.Checks milestones
 
 This intentionally stops at the first unfinished contract. Extend the checks with the guide's cases.
 

@@ -1,5 +1,35 @@
 # Checkpoint Minggu 1 - Maze Escape
 
+## Pembaruan 6 Desember 2026 - Maze Dinamis
+
+Game sekarang membuat maze baru saat pertama kali dimulai dan setiap tombol
+Restart ditekan. Ukuran board tetap 5 x 7, tetapi posisi dinding dan exit
+diacak. Restart juga mengatur ulang posisi pemain, jumlah langkah, hint, dan
+animasi.
+
+Generator tidak lagi membuka jalur lurus secara paksa untuk board game. Layout
+acak hanya diterima jika memenuhi syarat kesulitan:
+
+- Exit berjarak minimal 2/3 jarak Manhattan maksimum dari start. Pada board
+  5 x 7, jarak langsung minimum exit adalah 7 langkah.
+- Dinding diacak dengan peluang 32% per tile.
+- Jalur terpendek membutuhkan minimal 12 langkah dan setidaknya 3 langkah
+  lebih panjang daripada jarak langsung ke exit.
+- Generator mencoba layout lain jika syarat tersebut belum terpenuhi; setiap
+  maze yang diterima tetap mempunyai jalur menuju exit.
+
+Pembaruan ini ada di `src/maze/Maze.java`, `src/maze/GameState.java`, dan
+`src/maze/MazeApp.java`. Pemeriksaan di `test/maze/Checks.java` menguji
+persyaratan jarak dan panjang rute pada 50 seed berbeda, serta memastikan
+layout dan exit dapat berubah antar-maze.
+
+Validasi terakhir berhasil:
+
+```powershell
+javac --release 17 -d out "@sources.txt"
+java -cp out maze.Checks milestones
+```
+
 ## Status Agenda
 
 Minggu 1 telah diselesaikan pada bagian:
@@ -8,11 +38,12 @@ Minggu 1 telah diselesaikan pada bagian:
 - Pemodelan maze sebagai graph.
 - Implementasi tetangga legal pada `Maze`.
 - Implementasi pergerakan dan penghitung langkah pada `GameState`.
-- Restart untuk mengembalikan pemain ke entrance.
+- Restart untuk membuat maze baru dan mengembalikan pemain ke entrance.
 - Pengujian wall, boundary, gerakan diagonal, victory, dan reset.
 - Build starter dan runner.
 
-Bagian BFS/hint tetap untuk Minggu 2.
+Bagian BFS/hint yang awalnya direncanakan untuk Minggu 2 kini sudah
+diimplementasikan dan diuji.
 
 ## Build dan Test
 
@@ -27,10 +58,10 @@ java -cp out maze.MazeApp
 
 | File | Perubahan |
 | --- | --- |
-| `src/maze/Maze.java` | Implementasi `Maze.neighbours(Cell p)` agar mengembalikan tetangga legal dengan urutan atas, bawah, kiri, kanan. |
-| `src/maze/GameState.java` | Implementasi `GameState.move(int dr, int dc)`, penghitung langkah, penolakan gerakan ilegal, dan penggunaan state kemenangan. |
-| `test/maze/Checks.java` | Penambahan pemeriksaan Week 1 untuk entrance, corner, wall, boundary, corridor, junction, gerakan dua arah, victory, dan restart. |
-| `src/maze/MazeApp.java` | UI pixel-art bertema malam stealth-heist orisinal, dengan sprite pencuri buatan sendiri, tile bertekstur, header status, counter langkah, kontrol panah, tombol aksi, keybinding WASD, dan tampilan victory. |
+| `src/maze/Maze.java` | Tetangga legal serta generator maze dengan dinding dan exit acak; layout board game disaring agar exit jauh dan dinding memaksa detour. |
+| `src/maze/GameState.java` | Pergerakan, penghitung langkah, dan factory maze agar `reset()` memulai maze baru serta mengembalikan pemain ke start. |
+| `test/maze/Checks.java` | Pemeriksaan movement, BFS, restart, variasi maze, jarak exit, dan batas minimum panjang rute maze acak. |
+| `src/maze/MazeApp.java` | UI pixel-art, kontrol keyboard/tombol, hint, animasi, dan pembaruan tile saat restart menghasilkan maze baru. |
 | `.gitignore` | Mengabaikan `out/`, `.idea/`, `.vscode/`, dan file `.class` agar hasil build tidak ikut commit. |
 | `sources.txt` | Tetap memuat seluruh source yang dibutuhkan build. Belum ada source Java baru pada bagian ini. |
 
@@ -38,7 +69,7 @@ Starter UI dan input sudah tersedia:
 
 - `src/maze/MazeApp.java`: menampilkan P, E, wall, jumlah langkah, pesan kemenangan, tombol arah, tombol Hint, dan tombol Restart.
 - Tombol panah dan tombol GUI memakai action yang sama melalui `direction(...)`.
-- Restart mengembalikan posisi dan langkah melalui `GameState.reset()` serta menghapus marker hint.
+- Restart memanggil `GameState.reset()` untuk membuat maze baru, mengembalikan posisi dan langkah, serta menghapus marker hint dan animasi lama.
 
 ## Kode Lengkap yang Ditambahkan untuk Task A
 
@@ -151,15 +182,16 @@ require(!oneRowState.move(0, 1) && oneRowState.moves() == 1,
 - `46356f9 update main`
 - `b39d5fc TO DO A DAN B`
 
-## Belum Dilakukan
+## Agenda Minggu 2 - Status Terkini
 
-Agenda Minggu 1 sudah selesai pada implementasi dan pengujian. Item berikut ini sengaja ditunda untuk Minggu 2:
+Item berikut yang sebelumnya ditunda dari checkpoint Minggu 1 kini sudah
+diselesaikan:
 
-- Implementasi `BfsFinder.path`.
-- Route terpendek dari posisi pemain.
+- Implementasi `BfsFinder.path` untuk mencari jalur terpendek.
+- Penggunaan route dari posisi pemain saat ini untuk Hint.
 - Integrasi marker hint pada `MazeApp`.
-- Penanganan equal endpoint dan unreachable exit.
-- Hand trace BFS serta pengujian algoritma.
+- Penanganan equal endpoint dan exit yang tidak terjangkau.
+- Pengujian BFS dan hint pada `test/maze/Checks.java`.
 
 ## Kode UI Lengkap
 

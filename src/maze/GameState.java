@@ -1,17 +1,26 @@
 package maze;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Supplier;
 
 public final class GameState {
-    private final Maze maze;
+    private Maze maze;
     private final PathFinder finder;
+    private final Supplier<Maze> mazeFactory;
     private Cell player;
     private int moves;
 
     public GameState(Maze maze, PathFinder finder) {
-        this.maze = maze;
-        this.finder = finder;
-        reset();
+        this(() -> maze, finder);
+    }
+
+    public GameState(Supplier<Maze> mazeFactory, PathFinder finder) {
+        this.mazeFactory = Objects.requireNonNull(mazeFactory, "mazeFactory");
+        this.finder = Objects.requireNonNull(finder, "finder");
+        maze = Objects.requireNonNull(mazeFactory.get(), "mazeFactory result");
+        player = maze.start();
+        moves = 0;
     }
 
     public Maze maze() { return maze; }
@@ -20,6 +29,7 @@ public final class GameState {
     public boolean won() { return player.equals(maze.exit()); }
 
     public void reset() {
+        maze = Objects.requireNonNull(mazeFactory.get(), "mazeFactory result");
         player = maze.start();
         moves = 0;
     }
