@@ -1,43 +1,83 @@
-# Maze Escape · ES234317
-Three-week Swing game for teams of two or three. Open docs/Maze_Escape_Guide.pdf for the assignment. Page 2 shows the UML. The editable diagram is embedded in the standalone LaTeX file.
+# Akina Night Run — Panda 86
 
-## Build and run
-From this directory, using a JDK 17+ on a graphical desktop:
+Game maze arcade berbasis Java Swing, dibuat untuk Final Project ES234317.
+Pemain mengemudikan AE86 melewati lintasan malam, mencari exit, dan menjaga
+air di Water Cup dengan menyelesaikan rute seefisien mungkin.
 
-Double-click `run.bat`, or run it from Command Prompt/PowerShell:
+## Menjalankan
 
-    .\run.bat
+Gunakan JDK 17 atau lebih baru dari direktori repository:
 
-The launcher compiles the sources and starts the game. To build or run
-individual commands manually:
+```powershell
+.\run.bat
+```
 
-Each game and restart generates a new 5-by-7 maze with randomized traffic-cone
-obstacles and a distant exit. The cones force a detour, and the shortest route
-takes at least 12 moves. The road uses dark asphalt and dashed yellow markings,
-with orange traffic cones, a chequered finish tile, and metallic guardrails
-with orange reflectors. Spectators are drawn over the guardrails in the outer
-margin around the grid.
-Hint highlights the full shortest route for 2 seconds and can be used twice
-per round; restarting resets the hint limit.
+Atau compile dan jalankan secara manual:
 
-    javac --release 17 -d out "@sources.txt"
-    java -cp "out" maze.Checks
-    java -cp "out" maze.MazeApp
+```powershell
+javac --release 17 -d out "@sources.txt"
+java -cp out maze.MazeApp
+```
 
-In an IDE, mark src and test as source and test roots and run maze.MazeApp. Append new Java file paths to sources.txt.
+Menjalankan pemeriksaan model dan milestone:
 
-## Student tasks
-A. Maze.neighbours — define legal edges.  
-B. GameState.move — apply legal moves and count steps.  
-C. BfsFinder.path — discover cells and reconstruct a shortest path.  
-D. Design and playtest one small improvement.
+```powershell
+java -cp out maze.Checks
+java -cp out maze.Checks milestones
+```
 
-The game renders the board and handles movement and BFS hints. After each
-change, recompile and run:
+## Gameplay dan kontrol
 
-    java -cp "out" maze.Checks milestones
+- Maze 5 × 7 dibuat ulang saat aplikasi dimulai atau pemain memilih Restart /
+  Next Course. Generator mengacak dinding dan exit sambil memastikan exit
+  cukup jauh dan rute solusi tetap menantang.
+- Gerakkan mobil dengan tombol panah atau WASD. Dinding menghentikan mobil;
+  benturan menampilkan percikan dan menggoyangkan papan.
+- Hint dapat dipakai dua kali per course. Ghost AE86 melesat mengikuti rute
+  solusi, meninggalkan afterimage dan jejak angin, lalu memudar setelah tiba.
+- Water Cup berkurang saat jumlah langkah melewati rute optimal. Hasil course
+  memberi rank A, B, C, atau D dan menyediakan tombol Next Course.
 
-This intentionally stops at the first unfinished contract. Extend the checks with the guide's cases.
+## Fitur visual
 
-## Instructor distribution
-Upload the contents of the extracted maze-escape directory to a GitHub repository root. The handout compiles with pdfLaTeX.
+- Lintasan malam, garis jalan, guardrail, penonton pixel-art, dan garis finish
+  kotak-kotak.
+- Rintangan bervariasi: traffic cone, mobil rival dengan hazard berkedip,
+  serta tire barrier.
+- Penonton bergerak saat mobil melintas, sesekali mengambil camera flash, dan
+  bersorak lebih cepat ketika pemain mencapai finish.
+- Sprite vektor AE86 berputar mengikuti arah gerak. Belokan memicu efek drift,
+  jejak ban, dan teks komik; mode BLIND ATTACK menggelapkan lintasan.
+- Header bergaya dashboard arcade menampilkan RPM / MOVES, Water Cup, toggle
+  audio, dan tombol BLIND ATTACK.
+
+## Audio
+
+Efek suara decitan ban, benturan, dan bel finish dibuat secara prosedural
+menggunakan `javax.sound.sampled`. Musik latar diputar berulang dari aset
+`dejavu.wav`; tombol SFX mengaktifkan atau membisukan audio, dan musik berhenti
+ketika jendela game ditutup. Letakkan aset musik pada lokasi yang dikenali
+`ArcadeSound` jika ingin musik tersedia; game tetap dapat berjalan jika aset
+atau perangkat audio tidak tersedia.
+
+## Konteks tugas kuliah
+
+Proyek ini mencakup model tetangga legal pada `Maze`, pergerakan dan hitungan
+langkah pada `GameState`, serta pencarian shortest path dengan BFS.
+`test/maze/Checks.java` menguji perilaku model dan milestone. Penugasan,
+kontrak algoritma, timeline, serta panduan playtest dijelaskan lebih lengkap
+di [alur.md](./alur.md).
+
+## Struktur kode
+
+- `src/maze/Maze.java`, `GameState.java`, `BfsFinder.java`, `PathFinder.java`,
+  dan `Cell.java`: model maze, state permainan, serta pencarian rute BFS.
+- `src/maze/MazeApp.java`: UI Swing, kontrol, dashboard, rendering, dan
+  animasi.
+- `src/maze/ArcadeSound.java`: SFX prosedural dan pengelolaan musik latar.
+- `test/maze/Checks.java`: pemeriksaan model dan milestone.
+- `sources.txt`: daftar source yang dikompilasi oleh `run.bat`.
+
+Lihat [alur.md](./alur.md) untuk gambaran tugas dan [checkpoint.md](./checkpoint.md)
+untuk status implementasi yang dikelompokkan per fitur. Aturan kolaborasi tim
+ada di [PERATURAN.md](./PERATURAN.md).

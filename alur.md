@@ -8,9 +8,14 @@ Tampilan game sudah disediakan oleh starter. Pemain harus:
 
 - Memulai dari kotak **S** sebagai entrance.
 - Bergerak ke kotak terbuka sampai mencapai kotak **E** sebagai exit.
-- Menggunakan petunjuk untuk melihat langkah berikutnya pada jalur terpendek.
+- Menggunakan Hint untuk melihat Ghost AE86 melintasi jalur terpendek menuju
+  exit.
 - Melakukan restart untuk mengulang permainan.
 - Menambahkan satu fitur kecil yang membantu kebutuhan pemain.
+
+Implementasi repository saat ini memperluas starter menjadi game arcade
+bertema balapan malam. Restart dan Next Course membuat layout maze baru,
+sementara Hint menjalankan animasi Ghost, bukan lagi marker statis pada tile.
 
 Pengerjaan utamanya adalah mengubah starter menjadi game yang lengkap serta membuktikan perilakunya melalui tes dan penjelasan algoritma.
 
@@ -34,7 +39,8 @@ Setiap kali membuat atau menambah class Java, tambahkan path file tersebut ke `s
 
 ## 3. Struktur Program
 
-- `MazeApp` mengatur tampilan Swing, papan labirin, tombol, tombol panah, pesan, dan marker hint.
+- `MazeApp` mengatur tampilan Swing, papan labirin, tombol dan keyboard,
+  dashboard, status, rendering lintasan, serta animasi Hint.
 - `GameState` menyimpan posisi pemain, jumlah langkah, state kemenangan, dan permintaan route.
 - `Maze` menyimpan peta dan menentukan apakah suatu kotak terbuka serta tetangga mana yang legal.
 - `Cell` menyimpan koordinat baris dan kolom berbasis nol.
@@ -91,7 +97,7 @@ Implementasikan pula perilaku restart:
 
 - Pemain kembali ke `Maze.start`.
 - Jumlah langkah kembali menjadi nol.
-- Marker hint dibersihkan oleh UI.
+- Animasi Ghost Hint dan timer terkait dibersihkan oleh UI.
 
 ### C. BFS dan Rute Terpendek
 
@@ -129,14 +135,18 @@ Jangan menandai semua tetangga discovered pada saat removal parent karena itu da
 
 Pada `MazeApp`:
 
-- Tombol **Hint** memanggil `GameState.route`.
-- Cell kedua pada route merupakan langkah berikutnya.
-- Marker `+` ditampilkan pada cell tersebut.
-- Jika route kosong, UI menunjukkan bahwa exit tidak dapat dicapai.
-- Jika pemain sudah berada di exit, UI menunjukkan bahwa pemain sudah mencapai exit.
-- Setelah gerakan legal berhasil, marker lama harus dihapus.
-- Hint berulang tidak boleh mengubah posisi pemain atau jumlah langkah.
-- Kunci panah dan tombol arah harus menjalankan gerakan yang sama.
+- Tombol **Hint** memanggil `GameState.route` untuk mendapatkan shortest path
+  dari posisi pemain saat ini menuju exit.
+- Jika route ditemukan, Ghost AE86 bergerak mengikuti cell-cell route. Hint
+  tidak mengubah posisi pemain atau jumlah moves.
+- Ghost menyisakan sampai lima afterimage dan jejak angin; seluruh efek
+  memudar selama 600 ms setelah tiba di exit.
+- Route yang kosong atau Hint yang tidak tersedia menghasilkan pesan status
+  yang sesuai.
+- Hint dapat digunakan dua kali per course. Restart membuat course baru dan
+  membersihkan animasi Hint yang aktif.
+- Gerakan legal pemain juga membatalkan Ghost yang sedang berjalan.
+- Kunci panah, WASD, dan tombol arah memakai logika gerakan yang sama.
 
 ## 6. Fitur Tambahan Kecil
 
@@ -150,12 +160,17 @@ Pilih satu improvement yang dapat diselesaikan dalam sekitar satu sesi. Sebelum 
 
 Contoh fitur:
 
-- Menambahkan label arah pada cell berikutnya.
-- Mengganti pesan `"Try the tile marked +."` menjadi `"Move right."`, `"Move down."`, dan seterusnya.
+- Menampilkan panduan arah berikutnya dari shortest path.
 - Menampilkan ringkasan langkah pemain dan membandingkannya dengan panjang route terpendek saat victory.
-- Memperjelas posisi entrance, exit, dinding, atau marker hint.
+- Memperjelas posisi entrance, exit, dinding, atau jalur hint.
 
 Tingkatkan satu kebutuhan spesifik; jangan menambah banyak fitur yang memperluas scope proyek.
+
+Catatan implementasi repository: selain fitur tambahan minimum pada tugas,
+game sekarang juga memiliki generator maze dinamis, dashboard RPM / MOVES,
+Water Cup dan rank A/B/C/D, variasi rintangan, efek penonton, mode Blind
+Attack, Ghost Hint, serta SFX dan BGM. Rincian perilaku saat ini tersedia di
+[README.md](./README.md) dan [checkpoint.md](./checkpoint.md).
 
 ## 7. Daftar Verifikasi
 
@@ -248,8 +263,10 @@ Panjang terpendek boleh memiliki lebih dari satu route. Jika route alternatif sa
 ### F. Hint lifecycle
 
 - Meminta hint tidak mengubah posisi atau jumlah langkah.
-- Melakukan langkah legal menghapus marker lama.
-- Restart menghapus marker lama.
+- Hint yang valid menjalankan Ghost mengikuti route BFS; setelah tiba, efek
+  memudar dan berhenti.
+- Gerakan legal dan restart membatalkan Ghost serta timer terkait.
+- Hint maksimal dua kali per course.
 - Tombol panah dan tombol kunci menghasilkan hasil yang sama.
 
 ## 8. Keputusan Algoritma yang Harus Dipertahankan

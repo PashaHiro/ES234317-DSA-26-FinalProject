@@ -2,10 +2,14 @@
 
 Dokumen ini berisi aturan kolaborasi Git dan pembagian tugas agar pengerjaan Final Project berjalan lancar tanpa *code conflict*.
 
+Pembagian Task A–D di bawah merupakan template pembagian awal proyek. Model
+maze, pergerakan, BFS, dan game arcade sekarang sudah terintegrasi; gunakan
+branch perbaikan fitur atau bug untuk pekerjaan lanjutan.
+
 ---
 
 ## 👥 1. Pembagian Tugas (3 Anggota)
-Agar tidak mengedit file inti secara bersamaan, tugas dibagi berdasarkan modul di `README.md`:
+Agar tidak mengedit file inti secara bersamaan, tugas awal dibagi berdasarkan modul di `README.md`:
 
 * **Anggota 1 (Nama):** Fokus pada **Task A** (`Maze.neighbours`) — Logika tetangga/jalur sah pada *grid*.
 * **Anggota 2 (Nama):** Fokus pada **Task B** (`GameState.move`) — Logika perpindahan pemain & penghitung langkah.
@@ -49,4 +53,16 @@ Gunakan pesan *commit* yang jelas agar mudah dilacak:
 * `feat: implementasi Maze.neighbours`
 * `fix: perbaiki batas grid pada GameState.move`
 * `test: tambah test case BFS di Checks.java`
-* `docs: update sources.txt dan panduan`
+* `docs: selaraskan README dan checkpoint`
+
+---
+
+## 📚 5. Dokumen dan Status Implementasi
+
+- `README.md` berisi cara build/run, kontrol, dan ringkasan fitur game saat ini.
+- `alur.md` menjelaskan tujuan tugas, struktur kode, serta kontrak algoritma
+  dan pengujian.
+- `checkpoint.md` mencatat implementasi per bagian, termasuk gameplay,
+  background, animasi, dashboard, sound/music, dan hasil verifikasi.
+- Saat mengubah perilaku game, selaraskan panduan dengan implementasi terbaru.
+  Jangan mencatat fitur sebagai selesai sebelum kode dan validasinya tersedia.
