@@ -1,3 +1,15 @@
+/*
+ * ES234317-Algorithm and Data Structures
+ * Semester Ganjil, 2026/2027
+ * Group Capstone Project
+ * Group #1
+ * 1 - 5026251155 - Fayyadh Satria Utama (Rexx-ID)
+ * 2 - 5026251205 - Muhammad Haekal Pashahudin (Pashahiro)
+ * 3 - 5026251163 - Axelle Ananda Beta Perdana (axelanandaa)
+ */
+
+ Link GitHub: [Final Project Kelompok 2 kelas C "SUDAH WARGA"!!!](https://github.com/PashaHiro/ES234317-DSA-26-FinalProject.git)
+
 # Akina Night Run — Panda 86
 
 Game maze arcade berbasis Java Swing, dibuat untuk Final Project ES234317.
