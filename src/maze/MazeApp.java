@@ -2,6 +2,7 @@ package maze;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.awt.geom.Path2D;
@@ -107,6 +108,7 @@ public final class MazeApp extends JPanel {
         super(new BorderLayout(14, 14));
         this.game = game;
         optimalMoves = Math.max(0, game.route().size() - 1);
+        setFocusable(true);
         setBackground(CANVAS);
         setBorder(new EmptyBorder(18, 18, 18, 18));
 
@@ -116,6 +118,8 @@ public final class MazeApp extends JPanel {
         add(createHeader(), BorderLayout.NORTH);
         add(createBoard(), BorderLayout.CENTER);
         add(createControls(), BorderLayout.SOUTH);
+        bindActionKey(KeyEvent.VK_H, "SHOW-HINT", this::showHint);
+        bindActionKey(KeyEvent.VK_R, "RESTART-GAME", this::restartGame);
         draw("Instruktur: Jaga keseimbangan sejak awal.");
     }
 
@@ -413,6 +417,17 @@ public final class MazeApp extends JPanel {
         getInputMap(WHEN_IN_FOCUSED_WINDOW).put(
                 KeyStroke.getKeyStroke(wasdKey(key), 0), "WASD-" + key);
         getActionMap().put("WASD-" + key, action);
+    }
+
+    private void bindActionKey(int keyCode, String actionKey, Runnable action) {
+        getInputMap(WHEN_IN_FOCUSED_WINDOW).put(
+                KeyStroke.getKeyStroke(keyCode, 0), actionKey);
+        getActionMap().put(actionKey, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent event) {
+                action.run();
+            }
+        });
     }
 
     private char wasdKey(String key) {
@@ -1154,6 +1169,11 @@ public final class MazeApp extends JPanel {
 
             JFrame frame = new JFrame("Akina Night Run - Panda 86");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            Random mazeRandom = new Random();
+            GameState game = new GameState(
+                    () -> Maze.randomized(5, 7, mazeRandom), new BfsFinder());
+            MazeApp app = new MazeApp(game);
+            TitleScreenOverlay titleScreen = new TitleScreenOverlay(frame);
             frame.addWindowListener(new WindowAdapter() {
                 @Override
                 public void windowOpened(WindowEvent event) {
@@ -1162,19 +1182,159 @@ public final class MazeApp extends JPanel {
 
                 @Override
                 public void windowClosing(WindowEvent event) {
+                    titleScreen.dispose();
                     ArcadeSound.shutdownBackgroundMusic();
                 }
             });
-            Random mazeRandom = new Random();
-            GameState game = new GameState(
-                    () -> Maze.randomized(5, 7, mazeRandom), new BfsFinder());
-            frame.setContentPane(new MazeApp(game));
+            frame.setContentPane(app);
+            frame.setGlassPane(titleScreen);
+            titleScreen.setVisible(true);
             frame.pack();
             frame.setMinimumSize(new Dimension(620, 720));
             frame.setLocationByPlatform(true);
             frame.setResizable(true);
             frame.setVisible(true);
         });
+    }
+
+    private static final class TitleScreenOverlay extends JComponent {
+        private final JFrame frame;
+        private final Timer blinkTimer;
+        private final KeyEventDispatcher keyDispatcher;
+        private boolean promptVisible = true;
+        private boolean dismissed;
+
+        TitleScreenOverlay(JFrame frame) {
+            this.frame = frame;
+            setOpaque(true);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override
+                public void mousePressed(java.awt.event.MouseEvent event) {
+                    dismiss();
+                }
+            });
+
+            keyDispatcher = event -> {
+                if (!isVisible() || !frame.isActive()
+                        || event.getID() != KeyEvent.KEY_PRESSED) {
+                    return false;
+                }
+                dismiss();
+                return true;
+            };
+            KeyboardFocusManager.getCurrentKeyboardFocusManager()
+                    .addKeyEventDispatcher(keyDispatcher);
+
+            blinkTimer = new Timer(650, event -> {
+                promptVisible = !promptVisible;
+                repaint();
+            });
+            blinkTimer.start();
+        }
+
+        private void dismiss() {
+            if (dismissed)
+                return;
+            dismissed = true;
+            blinkTimer.stop();
+            KeyboardFocusManager.getCurrentKeyboardFocusManager()
+                    .removeKeyEventDispatcher(keyDispatcher);
+            setVisible(false);
+            frame.getContentPane().requestFocusInWindow();
+        }
+
+        void dispose() {
+            blinkTimer.stop();
+            KeyboardFocusManager.getCurrentKeyboardFocusManager()
+                    .removeKeyEventDispatcher(keyDispatcher);
+            setVisible(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            Graphics2D g = (Graphics2D) graphics.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
+                    RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+            int width = getWidth();
+            int height = getHeight();
+            int centerX = width / 2;
+            g.setPaint(new GradientPaint(0, 0, new Color(3, 6, 16),
+                    0, height, new Color(9, 17, 35)));
+            g.fillRect(0, 0, width, height);
+
+            int horizon = (int) (height * 0.66);
+            Path2D.Double road = new Path2D.Double();
+            road.moveTo(centerX - 18, horizon);
+            road.lineTo(centerX + 18, horizon);
+            road.lineTo((int) (width * 0.94), height);
+            road.lineTo((int) (width * 0.06), height);
+            road.closePath();
+            g.setPaint(new GradientPaint(0, horizon, new Color(20, 35, 54),
+                    0, height, new Color(5, 9, 19)));
+            g.fill(road);
+
+            g.setColor(new Color(56, 189, 248, 105));
+            g.setStroke(new BasicStroke(2.0f));
+            g.drawLine(centerX - 18, horizon, (int) (width * 0.06), height);
+            g.drawLine(centerX + 18, horizon, (int) (width * 0.94), height);
+            g.setColor(new Color(234, 179, 8, 145));
+            g.setStroke(new BasicStroke(2.0f, BasicStroke.CAP_BUTT,
+                    BasicStroke.JOIN_MITER, 10.0f, new float[] {14.0f, 16.0f}, 0.0f));
+            g.drawLine(centerX, horizon + 8, centerX, height);
+
+            g.setColor(new Color(180, 220, 255, 12));
+            for (int y = 0; y < height; y += 4)
+                g.drawLine(0, y, width, y);
+
+            int titleBaseline = (int) (height * 0.34);
+            int titleSize = Math.max(30, Math.min(56, width / 12));
+            g.setFont(new Font(Font.MONOSPACED, Font.BOLD, titleSize));
+            drawNeonText(g, "AKINA NIGHT RUN", centerX, titleBaseline);
+
+            g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 16));
+            drawCenteredText(g, "INITIAL D TOUGE PUZZLE ARCADE",
+                    centerX, titleBaseline + 43, new Color(180, 225, 255));
+
+            if (promptVisible) {
+                g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 16));
+                drawCenteredText(g, "PRESS ANY KEY OR CLICK TO START",
+                        centerX, (int) (height * 0.60), new Color(250, 250, 255));
+            }
+
+            g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 13));
+            int controlsY = height - 90;
+            drawCenteredText(g, "ARROW KEYS / WASD  -  UNTUK DRIFT",
+                    centerX, controlsY, new Color(178, 222, 243));
+            drawCenteredText(g, "H  -  GHOST HINT",
+                    centerX, controlsY + 24, new Color(178, 222, 243));
+            drawCenteredText(g, "R  -  RESTART",
+                    centerX, controlsY + 48, new Color(178, 222, 243));
+            g.dispose();
+        }
+
+        private void drawNeonText(Graphics2D g, String text, int centerX, int baseline) {
+            FontMetrics metrics = g.getFontMetrics();
+            int x = centerX - metrics.stringWidth(text) / 2;
+            g.setColor(new Color(56, 189, 248, 40));
+            for (int offset = -4; offset <= 4; offset += 2) {
+                g.drawString(text, x + offset, baseline + offset);
+            }
+            g.setColor(new Color(232, 121, 249, 150));
+            g.drawString(text, x + 2, baseline + 2);
+            g.setColor(new Color(224, 249, 255));
+            g.drawString(text, x, baseline);
+        }
+
+        private void drawCenteredText(Graphics2D g, String text, int centerX,
+                int baseline, Color color) {
+            FontMetrics metrics = g.getFontMetrics();
+            g.setColor(color);
+            g.drawString(text, centerX - metrics.stringWidth(text) / 2, baseline);
+        }
     }
 
     private static final class WaterCupIcon implements Icon {

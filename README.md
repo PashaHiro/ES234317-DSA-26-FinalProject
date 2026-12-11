@@ -28,11 +28,14 @@ java -cp out maze.Checks milestones
 
 ## Gameplay dan kontrol
 
+- Title Screen tampil saat aplikasi dibuka. Tekan tombol apa pun atau klik
+  layar untuk mulai.
 - Maze 5 × 7 dibuat ulang saat aplikasi dimulai atau pemain memilih Restart /
   Next Course. Generator mengacak dinding dan exit sambil memastikan exit
   cukup jauh dan rute solusi tetap menantang.
-- Gerakkan mobil dengan tombol panah atau WASD. Dinding menghentikan mobil;
-  benturan menampilkan percikan dan menggoyangkan papan.
+- Gerakkan mobil dengan tombol panah atau WASD. Tekan H untuk Ghost Hint dan R
+  untuk Restart. Dinding menghentikan mobil; benturan menampilkan percikan dan
+  menggoyangkan papan.
 - Hint dapat dipakai dua kali per course. Ghost AE86 melesat mengikuti rute
   solusi, meninggalkan afterimage dan jejak angin, lalu memudar setelah tiba.
 - Water Cup berkurang saat jumlah langkah melewati rute optimal. Hasil course
@@ -42,6 +45,8 @@ java -cp out maze.Checks milestones
 
 - Lintasan malam, garis jalan, guardrail, penonton pixel-art, dan garis finish
   kotak-kotak.
+- Title Screen bergaya arcade 90-an menampilkan judul neon, prompt berkedip,
+  dan ringkasan kontrol.
 - Rintangan bervariasi: traffic cone, mobil rival dengan hazard berkedip,
   serta tire barrier.
 - Penonton bergerak saat mobil melintas, sesekali mengambil camera flash, dan

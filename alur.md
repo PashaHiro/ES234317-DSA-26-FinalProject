@@ -16,6 +16,8 @@ Tampilan game sudah disediakan oleh starter. Pemain harus:
 Implementasi repository saat ini memperluas starter menjadi game arcade
 bertema balapan malam. Restart dan Next Course membuat layout maze baru,
 sementara Hint menjalankan animasi Ghost, bukan lagi marker statis pada tile.
+Saat aplikasi dibuka, Title Screen menahan input permainan sampai pemain
+menekan tombol atau mengklik layar.
 
 Pengerjaan utamanya adalah mengubah starter menjadi game yang lengkap serta membuktikan perilakunya melalui tes dan penjelasan algoritma.
 
@@ -40,7 +42,7 @@ Setiap kali membuat atau menambah class Java, tambahkan path file tersebut ke `s
 ## 3. Struktur Program
 
 - `MazeApp` mengatur tampilan Swing, papan labirin, tombol dan keyboard,
-  dashboard, status, rendering lintasan, serta animasi Hint.
+  Title Screen, dashboard, status, rendering lintasan, serta animasi Hint.
 - `GameState` menyimpan posisi pemain, jumlah langkah, state kemenangan, dan permintaan route.
 - `Maze` menyimpan peta dan menentukan apakah suatu kotak terbuka serta tetangga mana yang legal.
 - `Cell` menyimpan koordinat baris dan kolom berbasis nol.
@@ -146,7 +148,10 @@ Pada `MazeApp`:
 - Hint dapat digunakan dua kali per course. Restart membuat course baru dan
   membersihkan animasi Hint yang aktif.
 - Gerakan legal pemain juga membatalkan Ghost yang sedang berjalan.
-- Kunci panah, WASD, dan tombol arah memakai logika gerakan yang sama.
+- Kunci panah, WASD, dan tombol arah memakai logika gerakan yang sama. H
+  memanggil Hint dan R melakukan restart.
+- Title Screen dibuka sebelum game dapat dikontrol; tombol apa pun atau klik
+  menutup overlay dan memulai permainan.
 
 ## 6. Fitur Tambahan Kecil
 

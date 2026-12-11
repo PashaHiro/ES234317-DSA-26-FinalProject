@@ -20,7 +20,18 @@ Pemeriksaan build dan milestone terakhir lulus. Uji lifecycle headless untuk
 Ghost Car juga memastikan animasi selesai, status Spotter tetap tampil, dan
 restart membatalkan timer.
 
-## 2. Gameplay dan generator maze
+## 2. Title Screen
+
+- Jendela game membuka Title Screen di atas game sebelum input permainan aktif.
+- Layar menampilkan `AKINA NIGHT RUN` dengan neon glow, subtitle
+  `INITIAL D TOUGE PUZZLE ARCADE`, dan prompt berkedip
+  `PRESS ANY KEY OR CLICK TO START`.
+- Ringkasan kontrol di bagian bawah menyebut Arrow Keys / WASD untuk drift,
+  H untuk Ghost Hint, dan R untuk Restart.
+- Tombol apa pun atau klik menutup layar. Timer kedip dan key dispatcher
+  dibersihkan saat layar ditutup atau aplikasi ditutup.
+
+## 3. Gameplay dan generator maze
 
 - Maze permainan berukuran 5 × 7 dan dibuat ulang ketika aplikasi dimulai,
   pemain memilih Restart, atau memilih Next Course.
@@ -37,7 +48,7 @@ restart membatalkan timer.
 - Hint tersedia dua kali per course. Gerakan legal, restart, dan kemenangan
   membersihkan efek yang sudah tidak relevan.
 
-## 3. Background dan lintasan
+## 4. Background dan lintasan
 
 - Tema jalan pegunungan malam memakai aspal gelap, marka jalan, guardrail,
   reflektor, dan finish line kotak-kotak.
@@ -49,7 +60,7 @@ restart membatalkan timer.
 - Layer Blind Attack meredupkan lintasan, menyisakan siluet mobil dan finish
   yang samar. Headlight menyala singkat saat mobil berhenti atau Hint dipakai.
 
-## 4. Mobil dan animasi
+## 5. Mobil dan animasi
 
 - AE86 digambar sebagai sprite vektor top-down: bodi putih, kap hitam, kaca,
   list samping, roda, spion, serta lampu depan dan belakang.
@@ -60,7 +71,7 @@ restart membatalkan timer.
   bersorak.
 - Teks drift dibersihkan ketika overlay kemenangan muncul.
 
-## 5. Hint — Ghost AE86
+## 6. Hint — Ghost AE86
 
 - Saat Hint ditekan, Ghost AE86 mengikuti shortest path BFS dari posisi mobil
   menuju petak exit. Timer Swing tersendiri berjalan setiap 16 ms.
@@ -73,7 +84,7 @@ restart membatalkan timer.
 - Efek dan timer dibersihkan ketika pemain bergerak, restart, mencapai finish,
   atau komponen game dilepas.
 
-## 6. Dashboard, Water Cup, dan status
+## 7. Dashboard, Water Cup, dan status
 
 - Panel kanan atas menampilkan digital tachometer bergaya arcade dengan label
   `RPM / MOVES` dan angka neon.
@@ -85,7 +96,7 @@ restart membatalkan timer.
   per course.
 - Dialog status berubah sesuai awal/restart, gerakan, Hint, dan finish.
 
-## 7. Sound dan music
+## 8. Sound dan music
 
 - `ArcadeSound` membuat SFX decitan ban (filtered noise), benturan rendah,
   dan bel finish dua nada menggunakan `javax.sound.sampled`.
@@ -98,7 +109,7 @@ restart membatalkan timer.
 - Pastikan aset WAV yang diharapkan oleh `ArcadeSound` ikut tersedia ketika
   memindahkan atau membagikan build.
 
-## 8. Peta file
+## 9. Peta file
 
 | File | Tanggung jawab |
 | --- | --- |
@@ -110,17 +121,18 @@ restart membatalkan timer.
 | `test/maze/Checks.java` | Pemeriksaan model, maze acak, movement, dan BFS. |
 | `sources.txt`, `run.bat` | Daftar source dan launcher build. |
 
-## 9. Hasil verifikasi terakhir
+## 10. Hasil verifikasi terakhir
 
 - `javac --release 17 -d out "@sources.txt"` — berhasil.
 - `java -cp out maze.Checks milestones` — berhasil.
 - Uji headless lifecycle Ghost Car — berhasil: afterimage terbentuk, efek
   berakhir dan dibersihkan, status Spotter bertahan, dan restart membatalkan
   animasi aktif.
+- Uji headless Title Screen — rendering dan binding shortcut H/R berhasil.
 - `git diff --check` pada perubahan kode terakhir — tidak menemukan masalah
   whitespace.
 
-## 10. Catatan pemeliharaan
+## 11. Catatan pemeliharaan
 
 - Jika menambah source Java, daftarkan path-nya di `sources.txt`.
 - Pertahankan tes untuk batas jarak exit, detour, variasi maze, dan rute BFS.
